@@ -19,13 +19,13 @@ LexGuard is a hackathon-ready contract intelligence prototype that helps users u
 React + Vite frontend
   -> POST /api/analyze-contract
   -> Express server
-  -> Gemini API via @google/genai
+  -> Gemini via Vertex AI or the Gemini Developer API
   -> structured JSON risk report
   -> sessionStorage
   -> /report
 ```
 
-The Gemini API key is used only by the server. The frontend never uses `VITE_GEMINI_API_KEY` and never exposes the secret in browser JavaScript.
+Production uses Vertex AI with Cloud Run's service identity, so no API key is exposed or required in the deployed container. Local development can use a server-only Gemini API key. The frontend never uses `VITE_GEMINI_API_KEY`.
 
 ## AI Model And Reasoning Workflow
 
@@ -54,6 +54,7 @@ Server-side normalization then clamps scores, normalizes severities, fills safe 
 ```bash
 GEMINI_API_KEY=your_gemini_api_key_here
 GEMINI_MODEL=gemini-2.5-flash
+GEMINI_USE_VERTEX=false
 PORT=8787
 ```
 
@@ -94,14 +95,16 @@ gcloud run deploy lexguard \
   --source . \
   --region us-central1 \
   --allow-unauthenticated \
-  --set-env-vars GEMINI_MODEL=gemini-2.5-flash \
-  --set-secrets GEMINI_API_KEY=GEMINI_API_KEY:latest
+  --set-env-vars GEMINI_MODEL=gemini-2.5-flash,GEMINI_USE_VERTEX=true,GOOGLE_CLOUD_PROJECT=YOUR_PROJECT_ID,GOOGLE_CLOUD_LOCATION=global
 ```
 
-Create the secret first:
+Enable Vertex AI and grant the Cloud Run service account model access:
 
 ```bash
-printf "YOUR_GEMINI_API_KEY" | gcloud secrets create GEMINI_API_KEY --data-file=-
+gcloud services enable aiplatform.googleapis.com
+gcloud projects add-iam-policy-binding YOUR_PROJECT_ID \
+  --member="serviceAccount:YOUR_PROJECT_NUMBER-compute@developer.gserviceaccount.com" \
+  --role="roles/aiplatform.user"
 ```
 
 Do not commit `.env` or API keys.

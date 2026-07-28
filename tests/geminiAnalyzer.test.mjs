@@ -7,6 +7,7 @@ import {
   ensureArray,
   normalizeReport,
   normalizeSeverity,
+  resolveGeminiClientConfig,
   safeJsonParse,
 } from "../server/geminiAnalyzer.mjs";
 
@@ -30,6 +31,22 @@ describe("Gemini analyzer response normalization", () => {
     assert.deepEqual(ensureArray(undefined), []);
     assert.deepEqual(ensureArray("single item"), ["single item"]);
     assert.deepEqual(ensureArray(["a", "b"]), ["a", "b"]);
+  });
+
+  it("configures Vertex AI without exposing an API key", () => {
+    const config = resolveGeminiClientConfig({
+      GEMINI_USE_VERTEX: "true",
+      GOOGLE_CLOUD_PROJECT: "lexguard-project",
+      GOOGLE_CLOUD_LOCATION: "global",
+    });
+
+    assert.equal(config.mode, "vertex-ai");
+    assert.deepEqual(config.options, {
+      vertexai: true,
+      project: "lexguard-project",
+      location: "global",
+    });
+    assert.equal("apiKey" in config.options, false);
   });
 
   it("derives a consistent overall risk score from clause evidence", () => {

@@ -17,15 +17,8 @@ const documentTypes = new Set([
 const affectedParties = new Set(["Individual", "Employee", "Freelancer", "Startup", "Consumer", "Vendor", "Unknown"]);
 
 export async function analyzeContractWithGemini(input) {
-  const apiKey = process.env.GEMINI_API_KEY;
-  if (!apiKey) {
-    const error = new Error("GEMINI_API_KEY is not configured on the server.");
-    error.code = "MISSING_API_KEY";
-    throw error;
-  }
-
   const model = process.env.GEMINI_MODEL || DEFAULT_MODEL;
-  const ai = new GoogleGenAI({ apiKey });
+  const ai = new GoogleGenAI(resolveGeminiClientConfig().options);
   const prompt = buildLegalRiskPrompt(input);
   const parts = [{ text: prompt }];
 
@@ -62,6 +55,39 @@ export async function analyzeContractWithGemini(input) {
     inputSource: input.inputSource,
     model,
   });
+}
+
+export function resolveGeminiClientConfig(env = process.env) {
+  const useVertex = ["1", "true", "yes"].includes(String(env.GEMINI_USE_VERTEX ?? "").toLowerCase());
+
+  if (useVertex) {
+    const project = env.GOOGLE_CLOUD_PROJECT || env.GCLOUD_PROJECT;
+    if (!project) {
+      const error = new Error("GOOGLE_CLOUD_PROJECT is required when Gemini uses Vertex AI.");
+      error.code = "MISSING_VERTEX_PROJECT";
+      throw error;
+    }
+
+    return {
+      mode: "vertex-ai",
+      options: {
+        vertexai: true,
+        project,
+        location: env.GOOGLE_CLOUD_LOCATION || "global",
+      },
+    };
+  }
+
+  if (!env.GEMINI_API_KEY) {
+    const error = new Error("GEMINI_API_KEY is not configured on the server.");
+    error.code = "MISSING_API_KEY";
+    throw error;
+  }
+
+  return {
+    mode: "developer-api",
+    options: { apiKey: env.GEMINI_API_KEY },
+  };
 }
 
 export function safeJsonParse(value) {

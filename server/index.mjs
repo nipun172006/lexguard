@@ -57,7 +57,9 @@ app.use((error, _req, res, _next) => {
 
 app.listen(PORT, () => {
   console.log(`[LexGuard] API running on http://localhost:${PORT}`);
-  console.log("[LexGuard] Set GEMINI_API_KEY server-side in .env for real analysis.");
+  console.log(
+    `[LexGuard] Gemini provider: ${process.env.GEMINI_USE_VERTEX === "true" ? "Vertex AI" : "Gemini Developer API"}`,
+  );
 });
 
 async function handleAnalyzeContract(req, res) {
@@ -96,8 +98,8 @@ async function handleAnalyzeContract(req, res) {
       return;
     }
 
-    if (error?.code === "MISSING_API_KEY") {
-      res.status(500).json({ error: "GEMINI_API_KEY is not configured on the server." });
+    if (error?.code === "MISSING_API_KEY" || error?.code === "MISSING_VERTEX_PROJECT") {
+      res.status(500).json({ error: error.message });
       return;
     }
 
