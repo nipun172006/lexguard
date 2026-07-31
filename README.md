@@ -1,5 +1,7 @@
 # LexGuard
 
+[![CI](https://github.com/nipun172006/lexiguardNipun/actions/workflows/ci.yml/badge.svg)](https://github.com/nipun172006/lexiguardNipun/actions/workflows/ci.yml)
+
 AI Rights & Contract Intelligence System
 
 LexGuard is a hackathon-ready contract intelligence prototype that helps users understand legal and quasi-legal documents before signing. It is not a generic summarizer: it extracts risky clauses, explains practical consequences, maps future obligations, and suggests negotiation questions.
@@ -79,6 +81,7 @@ npm run dev
 ```bash
 npm run dev      # run Express API and Vite client
 npm run build    # build frontend into dist
+npm test         # run deterministic analyzer tests
 npm start        # run Express server and serve dist if present
 ```
 
@@ -112,3 +115,14 @@ Do not commit `.env` or API keys.
 ## Legal Safety
 
 LexGuard provides legal awareness, not legal advice. It helps identify clauses worth reviewing, but it does not replace a qualified legal professional.
+
+## Privacy And Limitations
+
+- Uploaded documents are processed by the backend and may be sent to the
+  configured Gemini service. Do not submit confidential material unless the
+  deployment and provider configuration are appropriate for it.
+- Model output can miss clauses or misclassify risk. Users should verify every
+  finding against the quoted source text and seek professional advice when
+  needed.
+- The sample fallback is clearly a demo result; it is not an analysis of the
+  uploaded document.
