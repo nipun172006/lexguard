@@ -1,6 +1,6 @@
 # LexGuard
 
-[![CI](https://github.com/nipun172006/lexiguardNipun/actions/workflows/ci.yml/badge.svg)](https://github.com/nipun172006/lexiguardNipun/actions/workflows/ci.yml)
+[![CI](https://github.com/nipun172006/lexguard/actions/workflows/ci.yml/badge.svg)](https://github.com/nipun172006/lexguard/actions/workflows/ci.yml)
 
 AI Rights & Contract Intelligence System
 
