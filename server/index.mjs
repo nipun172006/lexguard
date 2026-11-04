@@ -8,9 +8,9 @@ import mammoth from "mammoth";
 import multer from "multer";
 import { analyzeContractWithGemini } from "./geminiAnalyzer.mjs";
 
-const app = express();
+export const app = express();
 const PORT = Number(process.env.PORT || 8787);
-const MAX_UPLOAD_BYTES = 50 * 1024 * 1024;
+const MAX_UPLOAD_BYTES = Number(process.env.MAX_UPLOAD_BYTES || 4 * 1024 * 1024);
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -23,7 +23,7 @@ const upload = multer({
 });
 
 app.use(cors({ origin: true }));
-app.use(express.json({ limit: "5mb" }));
+app.use(express.json({ limit: "4mb" }));
 
 app.get("/api/health", (_req, res) => {
   res.json({
@@ -55,12 +55,14 @@ app.use((error, _req, res, _next) => {
   res.status(500).json({ error: "Unexpected server error. Please try again." });
 });
 
-app.listen(PORT, () => {
-  console.log(`[LexGuard] API running on http://localhost:${PORT}`);
-  console.log(
-    `[LexGuard] Gemini provider: ${process.env.GEMINI_USE_VERTEX === "true" ? "Vertex AI" : "Gemini Developer API"}`,
-  );
-});
+if (process.env.VERCEL !== "1") {
+  app.listen(PORT, () => {
+    console.log(`[LexGuard] API running on http://localhost:${PORT}`);
+    console.log(
+      `[LexGuard] Gemini provider: ${process.env.GEMINI_USE_VERTEX === "true" ? "Vertex AI" : "Gemini Developer API"}`,
+    );
+  });
+}
 
 async function handleAnalyzeContract(req, res) {
   const documentType = normalizeString(req.body.documentType, "Unknown");
@@ -219,7 +221,7 @@ function normalizeMimeType(mimeType, extension) {
 
 function handleUploadError(error, res) {
   if (error instanceof multer.MulterError && error.code === "LIMIT_FILE_SIZE") {
-    res.status(413).json({ error: "File is too large. Please upload a file under 50 MB." });
+    res.status(413).json({ error: "File is too large. Please upload a file under 4 MB." });
     return;
   }
 

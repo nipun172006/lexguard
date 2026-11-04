@@ -112,6 +112,20 @@ gcloud projects add-iam-policy-binding YOUR_PROJECT_ID \
 
 Do not commit `.env` or API keys.
 
+## Vercel Deployment
+
+Vercel serves the Vite build and runs the existing Express API through `api/index.mjs`.
+
+```bash
+vercel
+vercel env add GEMINI_API_KEY production
+vercel env add GEMINI_MODEL production
+vercel env add GEMINI_USE_VERTEX production
+vercel --prod
+```
+
+Use `GEMINI_USE_VERTEX=false` on Vercel. The Gemini API key remains server-side. Because Vercel limits serverless request bodies, uploaded files are capped at 4 MB; pasted-text analysis is unaffected.
+
 ## Legal Safety
 
 LexGuard provides legal awareness, not legal advice. It helps identify clauses worth reviewing, but it does not replace a qualified legal professional.

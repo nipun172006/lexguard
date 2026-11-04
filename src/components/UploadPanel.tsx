@@ -46,7 +46,7 @@ export function UploadPanel({
               <small>{fileMeta.note}</small>
             </div>
           ) : (
-            <small>PDF contracts, DOCX agreements, TXT/MD exports, CSV policy tables, and PNG/JPG/WebP scans.</small>
+            <small>PDF, DOCX, TXT/MD, CSV, and PNG/JPG/WebP scans up to 4 MB.</small>
           )}
         </label>
 

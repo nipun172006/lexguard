@@ -13,6 +13,7 @@ type ContractAnalyzerProps = {
 
 const sampleText =
   "The signer assigns all intellectual property, agrees not to compete for twelve months, accepts automatic renewal, binding arbitration, broad indemnify obligations, data sharing with partners, and limitation of liability.";
+const MAX_UPLOAD_BYTES = 4 * 1024 * 1024;
 
 export function ContractAnalyzer({ onReportReady, onSampleReport }: ContractAnalyzerProps) {
   const [documentType, setDocumentType] = useState<DocumentType>(documentTypes[0]);
@@ -81,6 +82,12 @@ export function ContractAnalyzer({ onReportReady, onSampleReport }: ContractAnal
   };
 
   const updateFile = (file: File | null) => {
+    if (file && file.size > MAX_UPLOAD_BYTES) {
+      setSelectedFile(null);
+      setAnalysisError("This deployment supports files up to 4 MB. Use a smaller file or paste the relevant text.");
+      return;
+    }
+
     setSelectedFile(file);
     setAnalysisError("");
   };

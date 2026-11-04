@@ -30,7 +30,7 @@ export async function analyzeContractWithGemini(input) {
     parts.push(createPartFromBase64(input.file.buffer.toString("base64"), input.file.mimeType));
   }
 
-  const response = await ai.models.generateContent({
+  const response = await generateContentWithRetry(ai, {
     model,
     contents: [{ role: "user", parts }],
     config: {
@@ -55,6 +55,28 @@ export async function analyzeContractWithGemini(input) {
     inputSource: input.inputSource,
     model,
   });
+}
+
+async function generateContentWithRetry(ai, request) {
+  const maxAttempts = 2;
+
+  for (let attempt = 1; attempt <= maxAttempts; attempt += 1) {
+    try {
+      return await ai.models.generateContent(request);
+    } catch (error) {
+      if (attempt === maxAttempts || !isTransientGeminiError(error)) throw error;
+      await delay(800 * attempt);
+    }
+  }
+}
+
+function isTransientGeminiError(error) {
+  const message = String(error?.message ?? error).toLowerCase();
+  return error?.status === 503 || message.includes("high demand") || message.includes("unavailable") || message.includes('"code":503');
+}
+
+function delay(milliseconds) {
+  return new Promise((resolve) => setTimeout(resolve, milliseconds));
 }
 
 export function resolveGeminiClientConfig(env = process.env) {
