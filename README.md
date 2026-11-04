@@ -4,6 +4,8 @@
 
 AI Rights & Contract Intelligence System
 
+**Live demo:** [https://lexguard-fawn.vercel.app](https://lexguard-fawn.vercel.app)
+
 LexGuard is a hackathon-ready contract intelligence prototype that helps users understand legal and quasi-legal documents before signing. It is not a generic summarizer: it extracts risky clauses, explains practical consequences, maps future obligations, and suggests negotiation questions.
 
 ## What It Does
@@ -20,14 +22,14 @@ LexGuard is a hackathon-ready contract intelligence prototype that helps users u
 ```text
 React + Vite frontend
   -> POST /api/analyze-contract
-  -> Express server
+  -> Express serverless function
   -> Gemini via Vertex AI or the Gemini Developer API
   -> structured JSON risk report
   -> sessionStorage
   -> /report
 ```
 
-Production uses Vertex AI with Cloud Run's service identity, so no API key is exposed or required in the deployed container. Local development can use a server-only Gemini API key. The frontend never uses `VITE_GEMINI_API_KEY`.
+Production runs on Vercel and uses a server-only Gemini API key stored in Vercel's encrypted environment settings. The frontend never uses `VITE_GEMINI_API_KEY` and never receives the key.
 
 ## AI Model And Reasoning Workflow
 
@@ -85,7 +87,7 @@ npm test         # run deterministic analyzer tests
 npm start        # run Express server and serve dist if present
 ```
 
-## Google Cloud Run Deployment
+## Optional Google Cloud Run Deployment
 
 This repo includes a lightweight Dockerfile for Cloud Run.
 
